@@ -757,6 +757,30 @@ $("bDelTop").addEventListener("click",async e=>{
   catch(x){b.disabled=false;b.classList.remove("armed");$("bMsg").textContent=x&&x.code==="invalid_argument"?"你目前只能看，不能刪除喔。":"刪除沒成功，請稍後再試一次。"}});
 $("bookOv").addEventListener("click",e=>{if(e.target.id==="bookOv")closeBook()});
 
+/* 從檔名讀資料 */
+function nameFill(name){
+  const got=[],put=(id,v,n)=>{v=String(v||"").trim();if(v&&!$(id).value.trim()){$(id).value=v;got.push(n)}};
+  let base=String(name||"").replace(/\.[a-z0-9]{1,5}$/i,"").replace(/[_＿]+/g," ").trim();
+  const all=base;
+  let m=all.match(/(?:^|[^\d.])(\d+(?:\s*[-~～]\s*\d+)?)\s*(?:人|PL|pl|名)/);if(m)put("fPl",m[1].replace(/\s*[~～]\s*/,"-").replace(/\s/g,""),"人數");else if(/單人/.test(all))put("fPl","1","人數");
+  m=all.match(/(\d+(?:\.\d+)?(?:\s*[-~～]\s*\d+(?:\.\d+)?)?)\s*(小時|hrs?|h|分鐘|分|min)(?![a-z])/i);
+  if(m&&!$("fTime").value.trim()){$("fTime").value=m[1].replace(/\s*[~～]\s*/,"-").replace(/\s/g,"");$("fUnit").value=/分|min/i.test(m[2])?"m":"h";got.push("時長")}
+  if(!editing){const sy=/共鳴/.test(all)?"gm":/D&D|DnD|DND/i.test(all)?"dnd":/CoC|COC|克蘇魯|克蘇鲁/i.test(all)?"coc":"";if(sy){$("fSys").value=sy;got.push("系統")}}
+  const rules=[["無KP",/無\s*KP|KP\s*less|免\s*KP/i],["回SAN",/回\s*san/i],["可單人",/單人|(?:^|\D)1\s*(?:人|PL)/i],["秘匿HO",/秘匿|HO制/i],["新手向",/新手/],["推理",/推理/],["恐怖",/恐怖/]],tg=[];
+  for(const[t,re]of rules)if(re.test(all)){const b=$("fTags").querySelector(`[data-t="${t}"]`);if(b&&b.getAttribute("aria-pressed")!=="true"){b.setAttribute("aria-pressed","true");tg.push(t)}}
+  if(tg.length)got.push("標籤（"+tg.join("、")+"）");
+  let title="";const q=all.match(/[「『《〈]([^」』》〉]{1,60})[」』》〉]/);
+  if(q)title=q[1];
+  else{
+    let rest=all.replace(/[【\[［(（][^】\]］)）]*[】\]］)）]/g," ")
+      .replace(/\d+(?:\s*[-~～]\s*\d+)?\s*(?:人|PL|pl|名)/g," ").replace(/\d+(?:\.\d+)?(?:\s*[-~～]\s*\d+(?:\.\d+)?)?\s*(?:小時|hrs?|h|分鐘|分|min)(?![a-z])/gi," ")
+      .replace(/無\s*KP|回\s*san|秘匿|CoC7?th?|COC|DND|D&D|共鳴|克蘇魯|新手向?|單人|劇本|完整版|公開版|最終版|v\d+(\.\d+)*/gi," ");
+    const parts=rest.split(/\s*[-–—|｜/／·・,，]\s*|\s{2,}/).map(x=>x.trim()).filter(x=>x&&!/^[\d\s.]+$/.test(x)&&!/^(untitled|document|scenario|script|新增|文件|未命名)/i.test(x));
+    title=parts.sort((a,b)=>b.length-a.length)[0]||"";
+    if(!title)title=rest.trim()}
+  if(title&&!/^[\d\s.]+$/.test(title))put("fName",title.slice(0,120),"劇本名");
+  return got}
+
 /* 讀檔 */
 const MAXT=300000,CH=60000;
 const loadJS=src=>new Promise((ok,no)=>{if(document.querySelector(`script[src="${src}"]`)){ok();return}const s=document.createElement("script");s.src=src;s.onload=ok;s.onerror=()=>no(new Error("load"));document.head.appendChild(s)});
@@ -835,14 +859,15 @@ $("fTrans").addEventListener("change",async e=>{
   catch(x){$("fTrRead").textContent=x&&x.message==="doc"?"舊版 Word（.doc）讀不出來，請另存成 .docx 再試。":"讀取譯本失敗了，請換個檔案試試。"}});
 $("fFile").addEventListener("change",async e=>{
   const f=e.target.files[0];pendingText=null;$("fRead").textContent="";if(!f)return;
-  $("fRead").textContent="正在讀取檔案裡的文字…";
+  const g0=nameFill(f.name);drawPrev();const nm=g0.length?`從檔名讀到：${g0.join("、")}。`:"";
+  $("fRead").textContent=nm+"正在讀取檔案裡的文字…";
   try{
     const r=await readText(f);
-    if(!r){$("fRead").textContent="這種檔案沒辦法讀文字，但一樣可以放上去。";return}
-    if(r.text.replace(/\s/g,"").length<30){$("fRead").textContent="這個檔案讀不出文字（可能是掃描的圖片），但一樣可以放上去。";return}
+    if(!r){$("fRead").textContent=nm+"這種檔案沒辦法讀文字，但一樣可以放上去。";return}
+    if(r.text.replace(/\s/g,"").length<30){$("fRead").textContent=nm+"這個檔案讀不出文字（可能是掃描的圖片），但一樣可以放上去。";return}
     pendingText=r.text.slice(0,MAXT);const got=autofill(r.text,r.meta);drawPrev();
-    $("fRead").textContent=`讀到 ${r.text.length.toLocaleString()} 個字，放上書櫃後就能翻頁閱讀。`+(got.length?`也幫你填好了：${got.join("、")}，請檢查一下對不對。`:"")+(r.text.length>MAXT?`（內容太長，只會存前 30 萬字）`:"")}
-  catch(x){$("fRead").textContent=x&&x.message==="doc"?"舊版 Word（.doc）讀不出來，請另存成 .docx 再試。":"讀取文字失敗了，但檔案一樣可以放上去。"}});
+    $("fRead").textContent=nm+`讀到 ${r.text.length.toLocaleString()} 個字，放上書櫃後就能翻頁閱讀。`+(got.length?`從內文填好了：${got.join("、")}。`:"")+(g0.length||got.length?"請檢查一下對不對。":"")+(r.text.length>MAXT?`（內容太長，只會存前 30 萬字）`:"")}
+  catch(x){$("fRead").textContent=nm+(x&&x.message==="doc"?"舊版 Word（.doc）讀不出來，請另存成 .docx 再試。":"讀取文字失敗了，但檔案一樣可以放上去。")}});
 
 function drawPrev(){
   const t=$("fName").value.trim()||"劇本名稱";
