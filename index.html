@@ -383,6 +383,10 @@ html.dark .tb{background:rgb(22 26 60/.92);color:#f3c873}html.dusk .tb{backgroun
 .fd summary::-webkit-details-marker{display:none}
 .fd summary::after{content:"＋";margin-left:auto;font-weight:400;letter-spacing:0}
 .fd[open] summary::after{content:"－"}
+.cvRow{border-radius:12px;transition:background .2s,box-shadow .2s}.cvRow.dz{background:var(--sc);box-shadow:0 0 0 2px var(--sm) inset}
+#cvPrev{cursor:pointer}
+.rmb{min-height:30px;padding:0 12px;border-radius:999px;background:var(--sc);color:var(--si);font-size:13px}.gone{text-decoration:line-through;opacity:.75}
+a.off{opacity:.5;pointer-events:none}
 .cvAct{display:flex;gap:8px;flex-wrap:wrap}
 .fbtn{display:inline-flex!important;align-items:center;justify-content:center;margin:0!important;padding:0 14px;border-radius:10px;cursor:pointer;font-size:14px!important;color:var(--si)!important}
 .cvBtns select{min-height:40px}
@@ -450,7 +454,7 @@ html.dusk .sheet h2{text-shadow:0 0 14px rgb(255 150 100/.4)}html.dark .sheet h2
           <div class="cvBtns">
             <select id="fStyle" aria-label="書的款式"></select>
             <div class="cvAct"><label class="more fbtn" for="fCover">上傳封面圖<input id="fCover" type="file" accept="image/*" hidden></label><button type="button" class="more" id="fCoverRm" hidden>拿掉圖片</button></div>
-            <p class="smallnote" id="cvNote">選一款書，也可以上傳圖片貼在封面上。</p>
+            <p class="smallnote" id="cvNote">選一款書；圖片可以直接拖到這裡，或按「上傳封面圖」。</p>
           </div>
         </div>
       </section>
@@ -646,6 +650,11 @@ function staticSec(k){
   if(phone()){const L=$("pgL").innerHTML;$("pgL").innerHTML=`<div class="mini big">${coverArt(B.it)}</div>`;$("pgL").classList.add("lp");
     const R=$("page").innerHTML,PRE=(k==="sum"?`<h2 class="ptitle">${esc(B.it.title)}</h2>${authorOf(B.it)?`<p class="hint">${esc(authorOf(B.it))} 著</p>`:""}`:L);$("page").innerHTML=R.startsWith('<div class="col">')?'<div class="col">'+PRE+R.slice(17):PRE+R;
 }}
+function fileLink(id,label){return String(id).startsWith("idb:")?`<a href="#" class="lazyf" data-f="${esc(id)}" target="_blank" rel="noopener">${label}</a>`:`<a href="${blob(id)}" target="_blank" rel="noopener">${label}</a>`}
+const fileURLs={};
+async function hydrateFiles(){for(const a of document.querySelectorAll("a.lazyf")){const id=a.dataset.f;
+  a.onclick=e=>{if(a.getAttribute("href")==="#")e.preventDefault()};
+  try{if(!fileURLs[id]&&window.libFile){const b=await window.libFile(id);if(b)fileURLs[id]=URL.createObjectURL(b)}if(fileURLs[id])a.href=fileURLs[id];else{a.textContent+="（找不到檔案）";a.classList.add("off")}}catch(e){}}}
 function staticSec0(k){
   const it=B.it;
   if(k==="sum"){
@@ -657,7 +666,7 @@ ${sk.length?`<h3>推薦技能</h3><div class="skills">${sk.map(s=>`<span>${esc(s
   }else if(k==="info"){
     const link=/^https:\/\//i.test(it.link||"")?it.link:"",ex=(it.extra||[]).filter(x=>x&&(x.k||x.v)&&x.k!=="作者");
     $("pgL").innerHTML=`<h3 class="h3t">劇本資訊</h3><dl class="info">${authorOf(it)?`<dt>作者</dt><dd>${esc(authorOf(it))}</dd>`:""}${it.fileName?`<dt>檔案</dt><dd>${esc(it.fileName)}</dd>`:""}${it.transAuthor?`<dt>譯者</dt><dd>${esc(it.transAuthor)}</dd>`:""}${it.transName?`<dt>譯本</dt><dd>${esc(it.transName)}</dd>`:""}${it.textLen?`<dt>字數</dt><dd>${Number(it.textLen).toLocaleString()} 字</dd>`:""}</dl>
-${it.fileId||link?`<div class="links">${it.fileId?`<a href="${blob(it.fileId)}" target="_blank" rel="noopener">打開劇本檔案</a>`:""}${link?`<a href="${esc(link)}" target="_blank" rel="noopener">打開劇本連結</a>`:""}</div>`:""}
+${it.fileId||it.transFileId||link?`<div class="links">${it.fileId?fileLink(it.fileId,"打開劇本檔案"):""}${it.transFileId?fileLink(it.transFileId,"打開譯本檔案"):""}${link?`<a href="${esc(link)}" target="_blank" rel="noopener">打開劇本連結</a>`:""}</div>`:""}
 ${link?`<p class="hint" style="overflow-wrap:anywhere">${esc(link)}</p>`:""}${!authorOf(it)&&!it.fileId&&!link&&!ex.length&&!it.transAuthor&&!it.transName&&!it.textLen?`<p class="hint">還沒有劇本資訊。</p>`:""}`;
     $("page").innerHTML=`<div class="col">${ex.length?`<h3 class="h3t">其他</h3><dl class="info">${ex.map(x=>`<dt>${esc(x.k||"—")}</dt><dd>${esc(x.v)}</dd>`).join("")}</dl>`:""}<p class="rec">收藏紀錄　${byLine(it)||"—"}</p></div>`}}
 
@@ -676,7 +685,7 @@ async function showSec(i,fromEnd){
   if(!B)return;const k=SECS[i][0],tok=++secTok,bk=$("book");
   if(B.side)cam(0);B.i=i;B.flow=false;B.p=0;B.n=1;bk.classList.remove("reading");$("page").classList.remove("blank");$("pgL").classList.toggle("lp",k==="sum");
   placeTabs();
-  if(k==="sum"||k==="info"){staticSec(k);navUpd();$("page").scrollTop=0;$("pgL").scrollTop=0;return}
+  if(k==="sum"||k==="info"){staticSec(k);hydrateFiles();navUpd();$("page").scrollTop=0;$("pgL").scrollTop=0;return}
   let t="";
   if(k==="intro")t=B.it.summary||"";
   else{msgSec(SECS[i][1],"翻開中…");navUpd();B.busy=true;try{t=await getText(k)}catch(e){t=""}B.busy=false;if(tok!==secTok||!B)return}
@@ -752,7 +761,7 @@ $("bDelTop").addEventListener("click",async e=>{
   clearTimeout(delTimer);b.disabled=true;
   try{for(const[c,n]of [["text",it.textParts],["trans",it.transParts]])for(let i=0;i<(n||0);i++){try{await db.doc(`scripts/${it.id}/${c}/${i}`).delete()}catch(e){}}
     await db.doc("scripts/"+it.id).delete();
-    for(const a of [it.fileId,it.coverId])if(a&&assets){try{await assets.delete(a)}catch(x){}}
+    for(const a of [it.fileId,it.coverId,it.transFileId])if(a&&assets){try{await assets.delete(a)}catch(x){}}
     b.disabled=false;b.classList.remove("armed");closeBook(true)}
   catch(x){b.disabled=false;b.classList.remove("armed");$("bMsg").textContent=x&&x.code==="invalid_argument"?"你目前只能看，不能刪除喔。":"刪除沒成功，請稍後再試一次。"}});
 $("bookOv").addEventListener("click",e=>{if(e.target.id==="bookOv")closeBook()});
@@ -847,13 +856,17 @@ function extraRow(k,v){const d=document.createElement("div");d.className="extra"
   d.innerHTML=`<input placeholder="項目名稱" maxlength="30" aria-label="項目名稱"><input placeholder="內容" maxlength="300" aria-label="項目內容"><button type="button" aria-label="刪掉這個項目">×</button>`;
   d.children[0].value=k||"";d.children[1].value=v||"";d.children[2].onclick=()=>d.remove();$("extras").appendChild(d)}
 $("addExtra").addEventListener("click",()=>{extraRow();$("extras").lastChild.firstChild.focus()});
-let pendingText=null,pendingTrans=null;
+let pendingText=null,pendingTrans=null,rmText=false,rmTrans=false;
+function nowLine(id,txt,onRm,onUndo){const el=$(id);el.textContent="";if(!txt)return;
+  const sp=document.createElement("span");sp.textContent=txt+"　";const bt=document.createElement("button");bt.type="button";bt.className="rmb";bt.textContent="移除";
+  bt.onclick=()=>{if(bt.dataset.on){delete bt.dataset.on;bt.textContent="移除";sp.textContent=txt+"　";sp.classList.remove("gone");onUndo()}else{bt.dataset.on="1";bt.textContent="復原";sp.textContent="儲存後會移除這份"+(id==="fTransNow"?"譯本":"劇本")+"　";sp.classList.add("gone");onRm()}};
+  el.append(sp,bt)}
 $("fTrans").addEventListener("change",async e=>{
   const f=e.target.files[0];pendingTrans=null;$("fTrRead").textContent="";if(!f)return;
   $("fTrRead").textContent="正在讀取譯本文字…";
   try{const r=await readText(f);
     if(!r||r.text.replace(/\s/g,"").length<30){$("fTrRead").textContent="這個檔案讀不出文字（可能是掃描的圖片），沒辦法當譯本。";return}
-    pendingTrans={t:r.text.slice(0,MAXT),name:f.name.slice(0,120)};
+    pendingTrans={t:r.text.slice(0,MAXT),name:f.name.slice(0,120),file:f};
     {const m=r.text.slice(0,6000).match(/(?:譯者|翻譯|譯)\s*[:：]\s*([^\n]{1,30})/);if(m&&!$("fTransAuthor").value.trim())$("fTransAuthor").value=m[1].trim()}
     $("fTrRead").textContent=`讀到 ${r.text.length.toLocaleString()} 個字，放上書櫃後點「譯本」書籤就能翻頁閱讀。`+(r.text.length>MAXT?"（太長了，只會存前 30 萬字）":"")}
   catch(x){$("fTrRead").textContent=x&&x.message==="doc"?"舊版 Word（.doc）讀不出來，請另存成 .docx 再試。":"讀取譯本失敗了，請換個檔案試試。"}});
@@ -877,10 +890,17 @@ function drawPrev(){
 $("fName").addEventListener("input",drawPrev);
 $("fStyle").addEventListener("change",drawPrev);
 $("fSys").addEventListener("change",()=>{if(!cover.url)drawPrev()});
-$("fCover").addEventListener("change",e=>{const f=e.target.files[0];if(!f)return;
-  if(!/^image\//.test(f.type)){$("fErr").textContent="封面要選圖片檔喔。";e.target.value="";return}
-  if(cover.file&&cover.url.startsWith("blob:"))URL.revokeObjectURL(cover.url);
-  cover.file=f;cover.url=URL.createObjectURL(f);drawPrev()});
+function setCover(f){if(!f)return;
+  if(!/^image\//.test(f.type)){$("fErr").textContent="封面要選圖片檔喔。";return}
+  if(!assets){$("fErr").textContent="你目前不能上傳圖片。";return}
+  $("fErr").textContent="";if(cover.file&&cover.url.startsWith("blob:"))URL.revokeObjectURL(cover.url);
+  cover.file=f;cover.url=URL.createObjectURL(f);drawPrev()}
+$("fCover").addEventListener("change",e=>{setCover(e.target.files[0]);e.target.value=""});
+{const z=document.querySelector(".cvRow");
+ ["dragenter","dragover"].forEach(t=>z.addEventListener(t,e=>{if([...e.dataTransfer.types].includes("Files")){e.preventDefault();z.classList.add("dz")}}));
+ ["dragleave","drop"].forEach(t=>z.addEventListener(t,e=>{if(t==="dragleave"&&z.contains(e.relatedTarget))return;z.classList.remove("dz")}));
+ z.addEventListener("drop",e=>{e.preventDefault();setCover([...e.dataTransfer.files].find(f=>/^image\//.test(f.type))||e.dataTransfer.files[0])});
+ $("cvPrev").addEventListener("click",()=>$("fCover").click())}
 $("fCoverRm").addEventListener("click",()=>{if(cover.url.startsWith("blob:"))URL.revokeObjectURL(cover.url);cover={id:"",file:null,url:""};$("fCover").value="";drawPrev()});
 
 function openForm(it){
@@ -896,8 +916,8 @@ function openForm(it){
   $("fMore").value=[...tg].filter(t=>!TAGS.includes(t)).join("、");
   $("fSum").value=it?.summary||"";$("fLink").value=it?.link||"";
   $("extras").innerHTML="";(it?.extra||[]).forEach(x=>extraRow(x.k,x.v));
-  pendingText=null;pendingTrans=null;$("fRead").textContent="";$("fTrRead").textContent="";$("fTrans").value="";$("fTransAuthor").value=it?.transAuthor||"";$("fTransNow").textContent=it?.transName?"已有譯本："+it.transName+"（選新檔案會換掉）":"";
-  $("fFile").value="";$("fFileNow").textContent=it?.fileId?"已有檔案："+(it.fileName||"檔案")+"（選新檔案會換掉）":"";
+  pendingText=null;pendingTrans=null;$("fRead").textContent="";$("fTrRead").textContent="";$("fTrans").value="";$("fTransAuthor").value=it?.transAuthor||"";rmTrans=false;nowLine("fTransNow",it&&(it.transName||it.transParts)?"已有譯本："+(it.transName||"譯本")+(it.transLen?`（${Number(it.transLen).toLocaleString()} 字）`:""):"",()=>rmTrans=true,()=>rmTrans=false);
+  $("fFile").value="";rmText=false;nowLine("fFileNow",it&&(it.fileId||it.textParts)?"已有劇本："+(it.fileName||"劇本文本")+(it.textLen?`（${Number(it.textLen).toLocaleString()} 字）`:""):"",()=>rmText=true,()=>rmText=false);
   $("fStyle").value=it&&it.style!==undefined&&it.style!==""?String(it.style):"";
   $("fCover").value="";cover=it?.coverId?{id:it.coverId,file:null,url:blob(it.coverId)}:{id:"",file:null,url:""};
 
@@ -928,7 +948,7 @@ $("form").addEventListener("submit",async e=>{
   const now=Date.now();
   const doc={title,system:$("fSys").value,players:$("fPl").value.trim(),time:$("fTime").value.trim(),timeUnit:$("fUnit").value,tear:$("fTear").value,style:$("fStyle").value,
     skills:$("fSkill").value.trim(),tags:tags.slice(0,30),summary:$("fSum").value.trim(),extra,link,by,
-    created:editing?.created||now,updated:now,textParts:editing?.textParts||0,textLen:editing?.textLen||0,transParts:editing?.transParts||0,transLen:editing?.transLen||0,transName:editing?.transName||"",transAuthor:$("fTransAuthor").value.trim(),stage:$("fStage").value.trim(),author:$("fAuthor").value.trim(),fileId:editing?.fileId||"",fileName:editing?.fileName||"",coverId:cover.id||""};
+    created:editing?.created||now,updated:now,textParts:editing?.textParts||0,textLen:editing?.textLen||0,transParts:editing?.transParts||0,transLen:editing?.transLen||0,transName:editing?.transName||"",transFileId:editing?.transFileId||"",transAuthor:$("fTransAuthor").value.trim(),stage:$("fStage").value.trim(),author:$("fAuthor").value.trim(),fileId:editing?.fileId||"",fileName:editing?.fileName||"",coverId:cover.id||""};
   const btn=$("fSave");btn.disabled=true;$("fErr").textContent="";
   const fail=(msg)=>{btn.disabled=false;btn.textContent=editing?"儲存":"放上書櫃";$("fErr").textContent=msg};
   const upErr=x=>x&&x.code==="unsupported_type"?String(x.message||"這種檔案不能上傳。"):"上傳沒成功，請稍後再試一次。";
@@ -942,12 +962,16 @@ $("form").addEventListener("submit",async e=>{
   btn.textContent="儲存中…";
   const id=editing?.id||db.collection("scripts").doc().id;
   if(pendingText){doc.textParts=Math.ceil(pendingText.length/CH);doc.textLen=pendingText.length}
-  if(pendingTrans){doc.transParts=Math.ceil(pendingTrans.t.length/CH);doc.transLen=pendingTrans.t.length;doc.transName=pendingTrans.name}
+  if(editing&&rmText&&!pendingText&&!f){doc.textParts=0;doc.textLen=0;doc.fileId="";doc.fileName=""}
+  if(editing&&rmTrans&&!pendingTrans){doc.transParts=0;doc.transLen=0;doc.transName="";doc.transFileId="";doc.transAuthor=""}
+  if(pendingTrans){doc.transParts=Math.ceil(pendingTrans.t.length/CH);doc.transLen=pendingTrans.t.length;doc.transName=pendingTrans.name;
+    if(assets&&pendingTrans.file){btn.textContent="上傳譯本中…";try{doc.transFileId=await up(pendingTrans.file)}catch(x){}}}
   try{await db.doc("scripts/"+id).set(doc);
     if(pendingTrans){btn.textContent="存譯本中…";try{await saveText(id,pendingTrans.t,editing?.transParts,"trans")}catch(x){fileNote="譯本沒有全部存好，可以之後再放一次。"}}
     if(pendingText){btn.textContent="存文字中…";try{await saveText(id,pendingText,editing?.textParts)}catch(x){fileNote="文字沒有全部存好，可以之後再放一次檔案。"}}
     if(fileNote)$("note").textContent=fileNote;
-    if(assets&&editing){for(const k of ["coverId","fileId"])if(editing[k]&&editing[k]!==doc[k]){try{await assets.delete(editing[k])}catch(x){}}}
+    if(editing){for(const[c,o,n]of [["text",editing.textParts,doc.textParts],["trans",editing.transParts,doc.transParts]])if(!n)for(let i=0;i<(o||0);i++){try{await db.doc(`scripts/${id}/${c}/${i}`).delete()}catch(x){}}}
+    if(assets&&editing){for(const k of ["coverId","fileId","transFileId"])if(editing[k]&&editing[k]!==doc[k]){try{await assets.delete(editing[k])}catch(x){}}}
     closeForm()}
   catch(x){
     if(x&&x.code==="invalid_argument"){readOnly=true;fail("你目前只能看，不能新增或修改。")}
