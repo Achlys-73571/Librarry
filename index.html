@@ -383,6 +383,7 @@ html.dark .tb{background:rgb(22 26 60/.92);color:#f3c873}html.dusk .tb{backgroun
 .fd summary::-webkit-details-marker{display:none}
 .fd summary::after{content:"＋";margin-left:auto;font-weight:400;letter-spacing:0}
 .fd[open] summary::after{content:"－"}
+.rd.ctr .flow{text-align:center;text-align-last:center}
 .cvRow{border-radius:12px;transition:background .2s,box-shadow .2s}.cvRow.dz{background:var(--sc);box-shadow:0 0 0 2px var(--sm) inset}
 #cvPrev{cursor:pointer}
 .rmb{min-height:30px;padding:0 12px;border-radius:999px;background:var(--sc);color:var(--si);font-size:13px}.gone{text-decoration:line-through;opacity:.75}
@@ -687,14 +688,14 @@ async function showSec(i,fromEnd){
   placeTabs();
   if(k==="sum"||k==="info"){staticSec(k);hydrateFiles();navUpd();$("page").scrollTop=0;$("pgL").scrollTop=0;return}
   let t="";
-  if(k==="intro")t=B.it.summary||"";
+  if(k==="intro")t=(B.it.summary||"").split("\n").map(l=>l.trim()).join("\n");
   else{msgSec(SECS[i][1],"翻開中…");navUpd();B.busy=true;try{t=await getText(k)}catch(e){t=""}B.busy=false;if(tok!==secTok||!B)return}
   if(!t.trim()){
     const tip={intro:"還沒有簡介。",text:"這本還沒有劇本文字。可以按「編輯」放上 PDF 或 Word 檔，就能在這裡翻頁閱讀。",trans:"這本還沒有譯本。可以按「編輯」放上譯本的 PDF 或 Word 檔。"}[k];
     msgSec(SECS[i][1],tip);navUpd();return}
   B.flow=true;B.step=phone()?1:2;bk.classList.add("reading");
   if(phone()){$("pgL").innerHTML=`<div class="mini big">${coverArt(B.it)}</div>`;$("pgL").classList.add("lp")}
-  for(const id of phone()?["page"]:["pgL","page"]){$(id).innerHTML=`<div class="rd"><div class="flow"></div></div>`;const f=$(id).querySelector(".flow");f.textContent=t;const e=document.createElement("span");e.className="end";f.appendChild(e)}
+  for(const id of phone()?["page"]:["pgL","page"]){$(id).innerHTML=`<div class="rd${k==="intro"?" ctr":""}"><div class="flow"></div></div>`;const f=$(id).querySelector(".flow");f.textContent=t;const e=document.createElement("span");e.className="end";f.appendChild(e)}
   layoutRead();
   if(fromEnd){B.p=Math.max(0,B.n-1-((B.n-1)%B.step));showRead(0)}
   navUpd()}
