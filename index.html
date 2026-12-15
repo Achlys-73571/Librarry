@@ -297,6 +297,7 @@ dt{color:#7a6250}dd{margin:0;overflow-wrap:anywhere;white-space:pre-wrap}
 .tabs{position:absolute;inset:0;z-index:4;pointer-events:none;transform:translateZ(1px);transform-style:preserve-3d}
 .half{z-index:1}
 .tab{position:absolute;top:calc(var(--w) * -.045);left:60%;translate:-50% 0;width:calc(var(--w) * .056);min-width:40px;height:calc(var(--w) * .057);min-height:0;padding:calc(var(--w) * .008) 0 0;border:1px solid rgb(140 110 70/.28);border-bottom:0;border-top:2px solid #c9a55a;border-radius:1px 1px 0 0;display:flex;justify-content:center;align-items:flex-start;pointer-events:auto;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='80'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .45 0 0 0 0 .35 0 0 0 0 .2 0 0 0 .22 0'/%3E%3C/filter%3E%3Crect width='80' height='80' filter='url(%23n)'/%3E%3C/svg%3E"),linear-gradient(90deg,rgb(120 90 50/.08),transparent 25%,transparent 75%,rgb(120 90 50/.08)),linear-gradient(#fbf5e8,#f1e6cf 70%,#e2d2b2);color:#5a3d22;font:700 clamp(10px,calc(var(--w) * .0105),13px)/1.1 "Noto Serif TC",serif;letter-spacing:.06em;white-space:nowrap;box-shadow:inset 0 -6px 6px -3px rgb(90 60 25/.28),0 -1px 3px rgb(40 25 10/.22);transform-origin:50% 100%;transition:transform .22s ease-in,opacity .22s,filter .3s;filter:brightness(.95)}
+.book.closing .tabs{opacity:0;transition:opacity .2s}
 .tab:hover{filter:brightness(1)}
 .tab[aria-current=true]{filter:none;color:#3a2410;box-shadow:inset 0 -6px 6px -3px rgb(90 60 25/.28),0 -1px 3px rgb(40 25 10/.22),0 0 0 1px rgb(201 165 90/.6)}
 .tab.fold{transform:scaleX(0)}
@@ -356,6 +357,36 @@ html.dark .tb{background:rgb(22 26 60/.92);color:#f3c873}html.dusk .tb{backgroun
 </div>
 
 <style>
+.sheet{display:flex;flex-direction:column;padding:0!important;overflow:hidden!important}
+.fh{display:flex;align-items:center;justify-content:space-between;padding:16px 16px 10px 22px;border-bottom:1px solid var(--sl)}
+.fh h2{font-size:22px!important}
+.fx{min-height:40px;width:40px;padding:0;border-radius:50%;background:var(--sc);color:var(--si);font-size:22px}
+.fbody{overflow:auto;padding:16px 22px 18px;flex:1}
+.ff{display:flex;justify-content:flex-end;gap:10px;padding:12px 18px;border-top:1px solid var(--sl)}
+.ff .pri{min-width:120px}
+.fs{margin-top:18px;padding-top:12px;border-top:1px dashed var(--sl)}
+.fs h3{font-size:13px;font-weight:700;letter-spacing:.2em;color:var(--sm);margin:0}
+.sheet .fs label,.sheet .fs .lb{margin:12px 0 5px;font-size:13.5px}
+.g4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0 10px}
+.g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 10px}
+@media(max-width:560px){.g4{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.drop{position:relative;display:flex!important;gap:12px;align-items:center;margin:0!important;padding:14px 16px;border:1.5px dashed var(--sl);border-radius:12px;background:var(--sf);cursor:pointer;color:var(--si)!important}
+.drop:hover{border-color:var(--sm)}
+.drop svg{width:30px;height:30px;flex:none;color:var(--sm)}
+.drop span{display:grid;gap:2px;min-width:0}
+.drop b{font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.drop small{font-size:12.5px;color:var(--sm)}
+.drop input{position:absolute;inset:0;width:100%!important;opacity:0;cursor:pointer}
+.drop.sm{margin-top:10px!important;padding:10px 14px}.drop.sm svg{width:24px;height:24px}
+.fd{border-top:1px dashed var(--sl)}
+.fd summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:8px;font-size:13px;font-weight:700;letter-spacing:.2em;color:var(--sm);min-height:28px}
+.fd summary::-webkit-details-marker{display:none}
+.fd summary::after{content:"＋";margin-left:auto;font-weight:400;letter-spacing:0}
+.fd[open] summary::after{content:"－"}
+.cvAct{display:flex;gap:8px;flex-wrap:wrap}
+.fbtn{display:inline-flex!important;align-items:center;justify-content:center;margin:0!important;padding:0 14px;border-radius:10px;cursor:pointer;font-size:14px!important;color:var(--si)!important}
+.cvBtns select{min-height:40px}
+.mt{margin-top:8px}
 #formOv{perspective:none;align-items:flex-end;padding:0}
 @media(min-width:700px){#formOv{align-items:center;padding:20px}}
 .sheet{--sb:linear-gradient(#fbf6ec,#f3e9d6);--si:#3a2414;--sm:#7a6250;--sf:#fffdf8;--sl:#d8ccb9;--sa:#4e2a12;--sat:#fff;--sc:#ebe1d0;--se:#a8302a;--sh:#6b3f1d;background:var(--sb);color:var(--si);width:min(680px,100%);max-height:94vh;overflow:auto;border-radius:16px 16px 0 0;padding:24px 20px 26px;box-shadow:0 20px 60px rgb(0 0 0/.35)}
@@ -389,68 +420,77 @@ html.dusk .sheet h2{text-shadow:0 0 14px rgb(255 150 100/.4)}html.dark .sheet h2
 </style>
 <div class="ov" id="formOv" hidden role="dialog" aria-modal="true" aria-labelledby="fTitle">
   <form class="sheet" id="form" novalidate>
-    <h2 id="fTitle">放一本新劇本</h2>
-
-    <label for="fName">劇本名稱 *</label>
-    <input id="fName" required maxlength="120">
-
-    <span class="lb">封面</span>
-    <div class="cvRow">
-      <div id="cvPrev"></div>
-      <div class="cvBtns">
-        <input id="fCover" type="file" accept="image/*" aria-label="選擇封面圖片">
-        <select id="fStyle" aria-label="書的款式"></select>
-        <button type="button" class="more" id="fCoverRm" hidden>拿掉封面圖片</button>
-        <p class="smallnote" id="cvNote">可以選書的款式；上傳的圖片會貼在封面中間。</p>
-      </div>
-    </div>
-
-    <div class="two">
-      <div><label for="fSys">系統</label><select id="fSys"></select></div>
-      <div><label for="fPl">玩家人數</label><input id="fPl" placeholder="例：1、2-4" maxlength="20"></div>
-      <div><label for="fTime">時長</label><div class="tu"><input id="fTime" inputmode="decimal" placeholder="例：3 或 30" maxlength="10"><select id="fUnit" aria-label="時長單位"><option value="h">小時</option><option value="m">分鐘</option></select></div></div>
-      <div><label for="fTear">撕卡率</label><select id="fTear"></select></div>
-      <div><label for="fStage">舞台</label><input id="fStage" placeholder="例：現代日本、1920年代" maxlength="40"></div>
-      <div><label for="fAuthor">作者</label><input id="fAuthor" maxlength="40"></div>
-    </div>
-
-    <label for="fSkill">推薦技能（用逗號或頓號分開）</label>
-    <input id="fSkill" placeholder="例：偵查、聆聽、圖書館使用、心理學" maxlength="300">
-
-    <span class="lb">標籤（點一下選取）</span>
-    <div class="pick" id="fTags"></div>
-    <label for="fMore">其他標籤</label>
-    <input id="fMore" placeholder="例：克蘇魯神話、校園" maxlength="200">
-
-    <label for="fSum">簡介</label>
-    <textarea id="fSum" maxlength="4000" placeholder="故事大概、玩後感想、要注意的地方…"></textarea>
-
-    <span class="lb">其他項目（可以自己加）</span>
-    <div id="extras"></div>
-    <button type="button" class="more" id="addExtra">＋ 增加一個項目</button>
-    <p class="smallnote">例如：作者／舞台／年代／預警（CW）／推薦 KP 準備時間</p>
-
-    <label for="fLink">劇本連結（https 開頭）</label>
-    <input id="fLink" type="url" placeholder="例：雲端硬碟或作者發布頁" maxlength="500">
-    <div id="fileWrap">
-      <label for="fFile">劇本檔案（PDF 或 Word .docx，會自動讀出文字）</label>
-      <input id="fFile" type="file" accept=".pdf,.docx,.doc,.txt,.md,image/*">
+    <header class="fh"><h2 id="fTitle">放一本新劇本</h2><button type="button" class="fx" id="fX" aria-label="關閉">×</button></header>
+    <div class="fbody">
+      <label class="drop" for="fFile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M12 17v-6M9.5 13.5 12 11l2.5 2.5"/></svg><span><b id="fFileName">選擇劇本檔案</b><small>PDF 或 Word，會自動幫你填資料（選填）</small></span>
+        <input id="fFile" type="file" accept=".pdf,.docx,.doc,.txt,.md,image/*"></label>
       <p class="smallnote" id="fFileNow"></p>
       <p class="smallnote" id="fRead" role="status" style="color:var(--sh)"></p>
+
+      <section class="fs">
+        <h3>基本資料</h3>
+        <label for="fName">劇本名稱 *</label>
+        <input id="fName" required maxlength="120">
+        <div class="g4">
+          <div><label for="fSys">系統</label><select id="fSys"></select></div>
+          <div><label for="fPl">人數</label><input id="fPl" placeholder="1、2-4" maxlength="20"></div>
+          <div><label for="fTime">時長</label><div class="tu"><input id="fTime" inputmode="decimal" placeholder="3" maxlength="10"><select id="fUnit" aria-label="時長單位"><option value="h">小時</option><option value="m">分鐘</option></select></div></div>
+          <div><label for="fTear">撕卡率</label><select id="fTear"></select></div>
+        </div>
+        <div class="g2">
+          <div><label for="fAuthor">作者</label><input id="fAuthor" maxlength="40"></div>
+          <div><label for="fStage">舞台</label><input id="fStage" placeholder="現代日本、1920年代" maxlength="40"></div>
+        </div>
+      </section>
+
+      <section class="fs">
+        <h3>封面</h3>
+        <div class="cvRow">
+          <div id="cvPrev"></div>
+          <div class="cvBtns">
+            <select id="fStyle" aria-label="書的款式"></select>
+            <div class="cvAct"><label class="more fbtn" for="fCover">上傳封面圖<input id="fCover" type="file" accept="image/*" hidden></label><button type="button" class="more" id="fCoverRm" hidden>拿掉圖片</button></div>
+            <p class="smallnote" id="cvNote">選一款書，也可以上傳圖片貼在封面上。</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="fs">
+        <h3>內容</h3>
+        <label for="fSum">簡介</label>
+        <textarea id="fSum" maxlength="4000" placeholder="故事大概、玩後感想、要注意的地方…"></textarea>
+        <label for="fSkill">推薦技能</label>
+        <input id="fSkill" placeholder="偵查、聆聽、圖書館使用" maxlength="300">
+        <span class="lb">標籤</span>
+        <div class="pick" id="fTags"></div>
+        <input id="fMore" class="mt" placeholder="其他標籤，例：克蘇魯神話、校園" maxlength="200" aria-label="其他標籤">
+      </section>
+
+      <details class="fs fd" id="dTrans">
+        <summary>譯本</summary>
+        <label class="drop sm" for="fTrans"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M12 17v-6M9.5 13.5 12 11l2.5 2.5"/></svg><span><b id="fTransName">選擇譯本檔案</b><small>PDF 或 Word</small></span>
+          <input id="fTrans" type="file" accept=".pdf,.docx,.doc,.txt,.md"></label>
+        <p class="smallnote" id="fTransNow"></p>
+        <p class="smallnote" id="fTrRead" role="status" style="color:var(--sh)"></p>
+        <label for="fTransAuthor">譯者</label>
+        <input id="fTransAuthor" maxlength="40" placeholder="誰翻譯的">
+      </details>
+
+      <details class="fs fd" id="dMore">
+        <summary>更多</summary>
+        <label for="fLink">劇本連結</label>
+        <input id="fLink" type="url" placeholder="https://（雲端硬碟或作者發布頁）" maxlength="500">
+        <span class="lb">其他項目</span>
+        <div id="extras"></div>
+        <button type="button" class="more" id="addExtra">＋ 增加項目</button>
+        <p class="smallnote">例如：預警（CW）、年代、KP 準備時間</p>
+      </details>
+      <p class="err" id="fErr" role="alert"></p>
     </div>
-    <label for="fTrans">譯本檔案（PDF 或 Word .docx，選填）</label>
-    <input id="fTrans" type="file" accept=".pdf,.docx,.doc,.txt,.md">
-    <p class="smallnote" id="fTransNow"></p>
-    <p class="smallnote" id="fTrRead" role="status" style="color:var(--sh)"></p>
-
-    <label for="fBy">你的暱稱</label>
-    <input id="fBy" maxlength="30" placeholder="讓大家知道是誰放的">
-
-    <p class="err" id="fErr" role="alert"></p>
-    <div class="acts">
-      <button class="pri" type="submit" id="fSave">放上書櫃</button>
+    <footer class="ff">
       <button class="sec" type="button" id="fCancel">取消</button>
-    </div>
+      <button class="pri" type="submit" id="fSave">放上書櫃</button>
+    </footer>
   </form>
 </div>
 
@@ -600,7 +640,7 @@ $("tabs").addEventListener("click",e=>{const b=e.target.closest("[data-i]");if(b
 function cam(side){if(!B)return;B.side=side;$("book").style.setProperty("--cam",side?"25%":"-25%")}
 const authorOf=it=>it.author||((it.extra||[]).find(x=>x&&x.k==="作者")||{}).v||"";
 function facts(it){return[["系統",sysName(it.system)],["玩家人數",it.players&&it.players+" 人"],["時長",it.time&&it.time+(it.timeUnit==="m"?" 分鐘":" 小時")],["撕卡率",it.tear],["舞台",it.stage]].filter(f=>f[1])}
-function byLine(it){return `${it.by?"由 "+esc(it.by)+" 放上書櫃":""}${it.created?(it.by?"・":"")+new Date(it.created).toLocaleDateString("zh-TW"):""}`}
+function byLine(it){return it.created?"放上書櫃："+new Date(it.created).toLocaleDateString("zh-TW"):""}
 function staticSec(k){
   staticSec0(k);
   if(phone()){const L=$("pgL").innerHTML;$("pgL").innerHTML=`<div class="mini big">${coverArt(B.it)}</div>`;$("pgL").classList.add("lp");
@@ -616,9 +656,9 @@ ${(it.tags||[]).length?`<h3>標籤</h3><div class="tags">${it.tags.map(t=>`<span
 ${sk.length?`<h3>推薦技能</h3><div class="skills">${sk.map(s=>`<span>${esc(s)}</span>`).join("")}</div>`:""}`;
   }else if(k==="info"){
     const link=/^https:\/\//i.test(it.link||"")?it.link:"",ex=(it.extra||[]).filter(x=>x&&(x.k||x.v)&&x.k!=="作者");
-    $("pgL").innerHTML=`<h3 class="h3t">劇本資訊</h3><dl class="info">${authorOf(it)?`<dt>作者</dt><dd>${esc(authorOf(it))}</dd>`:""}${it.fileName?`<dt>檔案</dt><dd>${esc(it.fileName)}</dd>`:""}${it.transName?`<dt>譯本</dt><dd>${esc(it.transName)}</dd>`:""}${it.textLen?`<dt>字數</dt><dd>${Number(it.textLen).toLocaleString()} 字</dd>`:""}</dl>
+    $("pgL").innerHTML=`<h3 class="h3t">劇本資訊</h3><dl class="info">${authorOf(it)?`<dt>作者</dt><dd>${esc(authorOf(it))}</dd>`:""}${it.fileName?`<dt>檔案</dt><dd>${esc(it.fileName)}</dd>`:""}${it.transAuthor?`<dt>譯者</dt><dd>${esc(it.transAuthor)}</dd>`:""}${it.transName?`<dt>譯本</dt><dd>${esc(it.transName)}</dd>`:""}${it.textLen?`<dt>字數</dt><dd>${Number(it.textLen).toLocaleString()} 字</dd>`:""}</dl>
 ${it.fileId||link?`<div class="links">${it.fileId?`<a href="${blob(it.fileId)}" target="_blank" rel="noopener">打開劇本檔案</a>`:""}${link?`<a href="${esc(link)}" target="_blank" rel="noopener">打開劇本連結</a>`:""}</div>`:""}
-${link?`<p class="hint" style="overflow-wrap:anywhere">${esc(link)}</p>`:""}${!authorOf(it)&&!it.fileId&&!link&&!ex.length?`<p class="hint">還沒有劇本資訊。</p>`:""}`;
+${link?`<p class="hint" style="overflow-wrap:anywhere">${esc(link)}</p>`:""}${!authorOf(it)&&!it.fileId&&!link&&!ex.length&&!it.transAuthor&&!it.transName&&!it.textLen?`<p class="hint">還沒有劇本資訊。</p>`:""}`;
     $("page").innerHTML=`<div class="col">${ex.length?`<h3 class="h3t">其他</h3><dl class="info">${ex.map(x=>`<dt>${esc(x.k||"—")}</dt><dd>${esc(x.v)}</dd>`).join("")}</dl>`:""}<p class="rec">收藏紀錄　${byLine(it)||"—"}</p></div>`}}
 
 function msgSec(title,msg){const h=`<h3 class="h3t">${title}</h3><p class="hint" style="font-size:.95em">${msg}</p>`;if(phone()){$("pgL").innerHTML=`<div class="mini big">${coverArt(B.it)}</div>`;$("pgL").classList.add("lp");$("page").innerHTML=h}else{$("pgL").innerHTML=h;$("page").innerHTML=""}}
@@ -686,9 +726,10 @@ function openBook(id){
   clearTimeout(closing);openId=id;lastFocus=document.activeElement;openItem=it;
   const L=look(it),bk=$("book");
   B={it,i:0,p:0,n:1,step:2,flow:false,cache:{}};
+  document.querySelectorAll(".tab").forEach(t=>{t.style.left="";t.classList.remove("fold","nofx")});
   bk.style.setProperty("--sp",`url(img/p${L.st}.webp)`);
   $("cvFront").innerHTML=coverArt(it);
-  bk.className="book";bk.style.removeProperty("--cam");B.side=0;
+  bk.className="book";bk.classList.remove("closing");bk.style.removeProperty("--cam");B.side=0;
   showSec(0);
   $("rdPrev").hidden=$("rdNext").hidden=false;$("bTools").hidden=readOnly;$("bDelTop").classList.remove("armed");$("bMsg").textContent="";
   $("bookOv").hidden=false;document.body.style.overflow="hidden";
@@ -696,8 +737,9 @@ function openBook(id){
   requestAnimationFrame(()=>requestAnimationFrame(()=>{bk.classList.add("in");setTimeout(()=>{bk.classList.add("open");$("bX").focus({preventScroll:true})},420)}))}
 
 function closeBook(now){
+  $("book").classList.add("closing");
   const bk=$("book");openId=null;openItem=null;B=null;$("rdBar").hidden=true;$("rdPrev").hidden=$("rdNext").hidden=true;
-  const done=()=>{$("bookOv").hidden=true;bk.classList.remove("reading");document.body.style.overflow="";if(now!==true&&lastFocus&&lastFocus.focus)lastFocus.focus()};
+  const done=()=>{$("bookOv").hidden=true;$("book").classList.remove("closing");bk.classList.remove("reading");document.body.style.overflow="";if(now!==true&&lastFocus&&lastFocus.focus)lastFocus.focus()};
   if(reduce||now===true){done();return}
   bk.classList.remove("open");closing=setTimeout(()=>{bk.classList.remove("in");closing=setTimeout(done,350)},1000)}
 
@@ -788,6 +830,7 @@ $("fTrans").addEventListener("change",async e=>{
   try{const r=await readText(f);
     if(!r||r.text.replace(/\s/g,"").length<30){$("fTrRead").textContent="這個檔案讀不出文字（可能是掃描的圖片），沒辦法當譯本。";return}
     pendingTrans={t:r.text.slice(0,MAXT),name:f.name.slice(0,120)};
+    {const m=r.text.slice(0,6000).match(/(?:譯者|翻譯|譯)\s*[:：]\s*([^\n]{1,30})/);if(m&&!$("fTransAuthor").value.trim())$("fTransAuthor").value=m[1].trim()}
     $("fTrRead").textContent=`讀到 ${r.text.length.toLocaleString()} 個字，放上書櫃後點「譯本」書籤就能翻頁閱讀。`+(r.text.length>MAXT?"（太長了，只會存前 30 萬字）":"")}
   catch(x){$("fTrRead").textContent=x&&x.message==="doc"?"舊版 Word（.doc）讀不出來，請另存成 .docx 再試。":"讀取譯本失敗了，請換個檔案試試。"}});
 $("fFile").addEventListener("change",async e=>{
@@ -818,6 +861,8 @@ $("fCoverRm").addEventListener("click",()=>{if(cover.url.startsWith("blob:"))URL
 function openForm(it){
   editing=it||null;lastFocus=lastFocus||document.activeElement;
   $("fTitle").textContent=it?"編輯劇本":"放一本新劇本";
+  $("fFileName").textContent="選擇劇本檔案";$("fTransName").textContent="選擇譯本檔案";
+  $("dTrans").open=!!(it&&(it.transName||it.transAuthor));$("dMore").open=!!(it&&(it.link||(it.extra||[]).some(x=>x&&x.k!=="作者"&&(x.k||x.v))));
   $("fName").value=it?.title||"";$("fSys").value=it?.system||"coc";
   $("fPl").value=it?.players||"";$("fTime").value=it?.time||"";$("fUnit").value=it?.timeUnit==="m"?"m":"h";$("fTear").value=TEAR.includes(it?.tear)?it.tear:"";$("fStage").value=it?.stage||"";$("fAuthor").value=it?it.author||((it.extra||[]).find(x=>x&&x.k==="作者")||{}).v||"":"";
   $("fSkill").value=it?.skills||"";
@@ -826,11 +871,11 @@ function openForm(it){
   $("fMore").value=[...tg].filter(t=>!TAGS.includes(t)).join("、");
   $("fSum").value=it?.summary||"";$("fLink").value=it?.link||"";
   $("extras").innerHTML="";(it?.extra||[]).forEach(x=>extraRow(x.k,x.v));
-  pendingText=null;pendingTrans=null;$("fRead").textContent="";$("fTrRead").textContent="";$("fTrans").value="";$("fTransNow").textContent=it?.transName?"已有譯本："+it.transName+"（選新檔案會換掉）":"";
+  pendingText=null;pendingTrans=null;$("fRead").textContent="";$("fTrRead").textContent="";$("fTrans").value="";$("fTransAuthor").value=it?.transAuthor||"";$("fTransNow").textContent=it?.transName?"已有譯本："+it.transName+"（選新檔案會換掉）":"";
   $("fFile").value="";$("fFileNow").textContent=it?.fileId?"已有檔案："+(it.fileName||"檔案")+"（選新檔案會換掉）":"";
   $("fStyle").value=it&&it.style!==undefined&&it.style!==""?String(it.style):"";
   $("fCover").value="";cover=it?.coverId?{id:it.coverId,file:null,url:blob(it.coverId)}:{id:"",file:null,url:""};
-  $("fBy").value=it?.by||ls.get("trpgNick")||"";
+
   $("fErr").textContent="";$("fSave").disabled=false;$("fSave").textContent=it?"儲存":"放上書櫃";
   drawPrev();$("formOv").hidden=false;document.body.style.overflow="hidden";$("fName").focus()}
 function closeForm(){$("formOv").hidden=true;document.body.style.overflow="";if(lastFocus&&lastFocus.focus)lastFocus.focus();lastFocus=null}
@@ -840,6 +885,9 @@ $("addBtn").addEventListener("click",()=>{
   if(readOnly){$("note").textContent="你目前只能看書櫃，不能放劇本。";return}
   lastFocus=document.activeElement;openForm()});
 $("fCancel").addEventListener("click",closeForm);
+$("fX").addEventListener("click",closeForm);
+$("fFile").addEventListener("change",e=>{const f=e.target.files[0];$("fFileName").textContent=f?f.name:"選擇劇本檔案"});
+$("fTrans").addEventListener("change",e=>{const f=e.target.files[0];$("fTransName").textContent=f?f.name:"選擇譯本檔案"});
 $("formOv").addEventListener("click",e=>{if(e.target.id==="formOv")closeForm()});
 
 async function up(f){const a=await assets.upload(f);return a.id}
@@ -851,11 +899,11 @@ $("form").addEventListener("submit",async e=>{
   const tags=[...$("fTags").querySelectorAll('[aria-pressed="true"]')].map(b=>b.dataset.t);
   split($("fMore").value).forEach(t=>{t=t.slice(0,20);if(!tags.includes(t))tags.push(t)});
   const extra=[...$("extras").children].map(d=>({k:d.children[0].value.trim(),v:d.children[1].value.trim()})).filter(x=>(x.k||x.v)&&!(x.k==="作者"&&$("fAuthor").value.trim())).slice(0,30);
-  const by=$("fBy").value.trim();ls.set("trpgNick",by);
+  const by=editing?.by||"";
   const now=Date.now();
   const doc={title,system:$("fSys").value,players:$("fPl").value.trim(),time:$("fTime").value.trim(),timeUnit:$("fUnit").value,tear:$("fTear").value,style:$("fStyle").value,
     skills:$("fSkill").value.trim(),tags:tags.slice(0,30),summary:$("fSum").value.trim(),extra,link,by,
-    created:editing?.created||now,updated:now,textParts:editing?.textParts||0,textLen:editing?.textLen||0,transParts:editing?.transParts||0,transLen:editing?.transLen||0,transName:editing?.transName||"",stage:$("fStage").value.trim(),author:$("fAuthor").value.trim(),fileId:editing?.fileId||"",fileName:editing?.fileName||"",coverId:cover.id||""};
+    created:editing?.created||now,updated:now,textParts:editing?.textParts||0,textLen:editing?.textLen||0,transParts:editing?.transParts||0,transLen:editing?.transLen||0,transName:editing?.transName||"",transAuthor:$("fTransAuthor").value.trim(),stage:$("fStage").value.trim(),author:$("fAuthor").value.trim(),fileId:editing?.fileId||"",fileName:editing?.fileName||"",coverId:cover.id||""};
   const btn=$("fSave");btn.disabled=true;$("fErr").textContent="";
   const fail=(msg)=>{btn.disabled=false;btn.textContent=editing?"儲存":"放上書櫃";$("fErr").textContent=msg};
   const upErr=x=>x&&x.code==="unsupported_type"?String(x.message||"這種檔案不能上傳。"):"上傳沒成功，請稍後再試一次。";
