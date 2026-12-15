@@ -12,19 +12,6 @@
 * **三種時間**：右上角可以切換白天、黃昏、夜晚，背景和配色會一起變。
 * **封面**：可以從 9 種書的款式裡挑，也可以上傳自己的封面圖。
 
-## 放到 GitHub Pages
-
-1. 在 GitHub 建一個新的 repository（例如 `library`）。
-2. 按「Add file」→「Upload files」，把這個資料夾**裡面**的東西全部拖進去，按 Commit：
-`index.html`、`local.js`、`README.md`、`img` 資料夾、`lib` 資料夾。
-
-> `index.html` 要放在最外層，不要再包一層資料夾。
-
-3. 到「Settings」→「Pages」，Branch 選 `main`、資料夾選 `/ (root)`，按 Save。
-4. 等 1～2 分鐘，就會出現網址，例如 `https://你的帳號.github.io/library/`。
-
-不需要伺服器，也不需要任何帳號設定。
-
 ## 資料存在哪裡？（很重要）
 
 * 你放的劇本存在**目前這個瀏覽器**裡，不會上傳到 GitHub，也不會跟別人共用。
