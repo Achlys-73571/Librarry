@@ -504,7 +504,7 @@ const SYS=[["coc","CoC"],["dnd","DND"],["gm","共鳴"],["other","其他"]];
 const TAGS=["無KP","回SAN","可單人","新手向","推理","恐怖","劇情向","感情向","戰鬥","秘匿HO","現代","古典/架空"];
 const HOT=new Set(["無KP","回SAN"]);
 const ZONES=[["all","全部館藏",""],["nokp","無KP區","無KP"],["san","回SAN區","回SAN"],["solo","單人區","可單人"]];
-const TEAR=["","低","中","高","極高"];
+const TEAR=["","無","低","中","高","極高"];
 const CLOTH=["#c8574b","#4f7f6b","#3f5f8f","#8b6aa8","#c97f34","#6d5a4a","#a8862f","#3f8a8c","#a4544a","#5b4f86","#9c3d55","#5f8d57","#c99a3f","#7a5a3a"];
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -590,7 +590,7 @@ function list(){
     if(zt&&!tg.includes(zt))return false;
     if(st.sys!=="all"&&it.system!==st.sys)return false;
     for(const t of st.tags)if(!tg.includes(t))return false;
-    if(st.tear==="le-mid"){if(tr(it.tear)>2)return false}else if(st.tear!=="all"&&it.tear!==st.tear)return false;
+    if(st.tear==="le-mid"){if(tr(it.tear)>TEAR.indexOf("中"))return false}else if(st.tear!=="all"&&it.tear!==st.tear)return false;
     if(st.q){const h=[it.title,it.summary,it.by,it.players,it.skills,...tg,...(it.extra||[]).flatMap(x=>[x.k,x.v])].join(" ").toLowerCase();if(!h.includes(st.q))return false}
     return true});
   const n=v=>{const x=parseFloat(v);return isNaN(x)?1e9:x};
@@ -830,7 +830,7 @@ function autofill(text,meta){
   m=head.match(/(?:遊玩|預計|預估|推薦|遊戲)?(?:時間|時長)\s*[:：]?\s*(?:約|大約)?\s*([\d.]+(?:\s*[-~～]\s*[\d.]+)?)\s*(小時|分鐘|分|hr|min|h\b|H\b)/i)||head.match(/([\d.]+(?:\s*[-~～]\s*[\d.]+)?)\s*(小時|分鐘|hr|min)/i);
   if(m&&!$("fTime").value.trim()){$("fTime").value=cn(m[1]);$("fUnit").value=/分|min/i.test(m[2])?"m":"h";got.push("時長")}
   m=head.match(/推薦技能\s*[:：]?\s*([^\n]{1,160})/);if(m)put("fSkill",m[1].replace(/[／/|]/g,"、").replace(/\s{2,}/g," "),"推薦技能");
-  m=head.match(/撕卡率\s*[:：]?\s*(極高|高|中|低)/);if(m&&!$("fTear").value){$("fTear").value=m[1];got.push("撕卡率")}
+  m=head.match(/撕卡率\s*[:：]?\s*(極高|高|中|低|無)/);if(m&&!$("fTear").value){$("fTear").value=m[1];got.push("撕卡率")}
   if(!editing){const sy=/共鳴/.test(head)?"gm":/D&D|DnD|DND|龍與地下城/i.test(head)?"dnd":/克蘇魯|CoC|探索者|\bKP\b/i.test(head)?"coc":"";if(sy){$("fSys").value=sy;got.push("系統")}}
   const tagRules=[["無KP",/無\s*KP|KP\s*less|免\s*KP|無主持/i],["回SAN",/回\s*san|SAN\s*(?:值)?\s*回復|回復\s*SAN|恢復\s*SAN/i],["可單人",/單人|1\s*PL/i],["秘匿HO",/秘匿|\bHO\d/]];
   const tg=[];for(const[t,re]of tagRules)if(re.test(head)){const b=$("fTags").querySelector(`[data-t="${t}"]`);if(b&&b.getAttribute("aria-pressed")!=="true"){b.setAttribute("aria-pressed","true");tg.push(t)}}
