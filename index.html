@@ -5,7 +5,9 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>圖書館</title>
 <meta name="description" content="一個收藏 TRPG 劇本的共用圖書館，背景是陽光灑進拱形大窗的日系插畫風圖書館，中間是一座雕花木書櫃，書背是燙金皮革書。可以切換無KP區、回SAN區等分區，書櫃會像換一座一樣滑動。每本劇本是布面書背，點一下會抽出來，封面翻開後是寫著簡介、人數、推薦技能、撕卡率的書頁。可以用標籤（無KP、回SAN）和撕卡率篩選，大家新增的劇本會即時同步。">
+<script src="https://accounts.google.com/gsi/client" async></script>
 <script src="local.js"></script>
+<script src="drive.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC:wght@400;700&family=Noto+Serif+TC:wght@500;700;900&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
@@ -651,7 +653,7 @@ function staticSec(k){
   if(phone()){const L=$("pgL").innerHTML;$("pgL").innerHTML=`<div class="mini big">${coverArt(B.it)}</div>`;$("pgL").classList.add("lp");
     const R=$("page").innerHTML,PRE=(k==="sum"?`<h2 class="ptitle">${esc(B.it.title)}</h2>${authorOf(B.it)?`<p class="hint">${esc(authorOf(B.it))} 著</p>`:""}`:L);$("page").innerHTML=R.startsWith('<div class="col">')?'<div class="col">'+PRE+R.slice(17):PRE+R;
 }}
-function fileLink(id,label){return String(id).startsWith("idb:")?`<a href="#" class="lazyf" data-f="${esc(id)}" target="_blank" rel="noopener">${label}</a>`:`<a href="${blob(id)}" target="_blank" rel="noopener">${label}</a>`}
+function fileLink(id,label){return /^(idb|gd):/.test(String(id))?`<a href="#" class="lazyf" data-f="${esc(id)}" target="_blank" rel="noopener">${label}</a>`:`<a href="${blob(id)}" target="_blank" rel="noopener">${label}</a>`}
 const fileURLs={};
 async function hydrateFiles(){for(const a of document.querySelectorAll("a.lazyf")){const id=a.dataset.f;
   a.onclick=e=>{if(a.getAttribute("href")==="#")e.preventDefault()};
@@ -986,6 +988,7 @@ const timer=setTimeout(()=>{$("note").textContent=loaded?"目前連不上，看�
 (async()=>{
   try{db=await window.claude.use("db")}catch(e){db=null}
   if(!db){clearTimeout(timer);loaded=true;$("count").textContent="";$("shelf").innerHTML=`<div class="empty"><h3>打不開資料庫</h3><p>這個瀏覽器可能關閉了網站資料儲存（例如無痕模式），請換一般模式再試。</p></div>`;$("addBtn").hidden=true;return}
+  if(db.readOnly){readOnly=true;$("addBtn").hidden=true}
   db.collection("scripts").onSnapshot(snap=>{
     items=snap.docs.map(d=>{const x={id:d.id,...d.data()};x.tags=[...new Set((x.tags||[]).map(normTag))];return x}).filter(x=>x.title);
     if(!snap.metadata.fromCache){clearTimeout(timer);$("note").textContent=""}
