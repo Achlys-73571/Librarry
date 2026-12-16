@@ -941,11 +941,27 @@ $("addBtn").addEventListener("click",()=>{
   if(!db){$("note").textContent="書櫃還在連線中，請稍等一下再按。";return}
   if(readOnly){$("note").textContent="你目前只能看書櫃，不能放劇本。";return}
   lastFocus=document.activeElement;openForm()});
-$("fCancel").addEventListener("click",closeForm);
-$("fX").addEventListener("click",closeForm);
+/* 防止不小心關掉：有填東西時先問一下 */
+let formStart="";
+function formSig(){const f=$("form");return JSON.stringify([[...f.querySelectorAll("input:not([type=file]),select,textarea")].map(x=>x.type==="checkbox"?x.checked:x.value),
+  [...f.querySelectorAll('[aria-pressed="true"]')].map(b=>b.dataset.t),cover.url||""])}
+function formDirty(){return !$("formOv").hidden&&(formSig()!==formStart||pendingFiles.length>0||!!pendingTrans||!!cover.file||rmText||rmTrans)}
+function tryClose(){if($("formOv").hidden)return;if(formDirty()&&!confirm("還沒儲存喔，確定要關掉嗎？\n（剛剛填的內容會不見）"))return;closeForm()}
+{const _of=openForm;openForm=function(...a){const r=_of.apply(this,a);setTimeout(()=>{formStart=formSig()},0);return r}}
+window.addEventListener("beforeunload",e=>{if(formDirty()){e.preventDefault();e.returnValue=""}});
+// 把檔案拖到頁面其他地方時，不要讓瀏覽器直接打開它（會離開網站）
+document.addEventListener("dragover",e=>{if(e.dataTransfer&&[...e.dataTransfer.types].includes("Files"))e.preventDefault()});
+document.addEventListener("drop",e=>{if(!e.dataTransfer||![...e.dataTransfer.types].includes("Files"))return;e.preventDefault();
+  if($("formOv").hidden||e.defaultPrevented&&e.target.closest&&e.target.closest(".cvRow"))return;
+  const docs=[...e.dataTransfer.files].filter(f=>/\.(pdf|docx?|txt|md)$/i.test(f.name));if(!docs.length)return;
+  const tr=e.target.closest&&e.target.closest("#dTrans"),inp=$(tr?"fTrans":"fFile"),dt=new DataTransfer();docs.forEach(f=>dt.items.add(f));
+  inp.files=dt.files;inp.dispatchEvent(new Event("change",{bubbles:true}))});
+$("fCancel").addEventListener("click",tryClose);
+$("fX").addEventListener("click",tryClose);
 $("fFile").addEventListener("change",e=>{const fl=sortFiles(e.target.files);$("fFileName").textContent=fl.length?fileSum(fl):"選擇劇本檔案"});
 $("fTrans").addEventListener("change",e=>{const fl=sortFiles(e.target.files);$("fTransName").textContent=fl.length?fileSum(fl):"選擇譯本檔案"});
-$("formOv").addEventListener("click",e=>{if(e.target.id==="formOv")closeForm()});
+{let downOnBg=false;$("formOv").addEventListener("mousedown",e=>{downOnBg=e.target.id==="formOv"});
+ $("formOv").addEventListener("click",e=>{if(e.target.id==="formOv"&&downOnBg)tryClose();downOnBg=false})}
 
 async function up(f){const a=await assets.upload(f);return a.id}
 $("form").addEventListener("submit",async e=>{
@@ -993,7 +1009,7 @@ $("form").addEventListener("submit",async e=>{
     else if(x&&x.code==="quota_exceeded")fail("書櫃的空間滿了，要先刪掉一些劇本才能再放。");
     else fail("儲存沒成功，請稍後再試一次。")}});
 
-document.addEventListener("keydown",e=>{if(e.key!=="Escape")return;if(!$("formOv").hidden)closeForm();else if(!$("bookOv").hidden)closeBook()});
+document.addEventListener("keydown",e=>{if(e.key!=="Escape"||e.isComposing||e.keyCode===229)return;if(!$("formOv").hidden)tryClose();else if(!$("bookOv").hidden)closeBook()});
 
 /* 連線 */
 const timer=setTimeout(()=>{$("note").textContent=loaded?"目前連不上，看到的可能不是最新內容。":"書櫃暫時連不上，請檢查網路，稍等一下會自動再試。"},10000);
