@@ -429,8 +429,8 @@ html.dusk .sheet h2{text-shadow:0 0 14px rgb(255 150 100/.4)}html.dark .sheet h2
   <form class="sheet" id="form" novalidate>
     <header class="fh"><h2 id="fTitle">放一本新劇本</h2><button type="button" class="fx" id="fX" aria-label="關閉">×</button></header>
     <div class="fbody">
-      <label class="drop" for="fFile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M12 17v-6M9.5 13.5 12 11l2.5 2.5"/></svg><span><b id="fFileName">選擇劇本檔案</b><small>PDF 或 Word，會自動幫你填資料（選填）</small></span>
-        <input id="fFile" type="file" accept=".pdf,.docx,.doc,.txt,.md,image/*"></label>
+      <label class="drop" for="fFile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M12 17v-6M9.5 13.5 12 11l2.5 2.5"/></svg><span><b id="fFileName">選擇劇本檔案</b><small>PDF 或 Word，可以一次選好幾個，會自動幫你填資料（選填）</small></span>
+        <input id="fFile" type="file" multiple accept=".pdf,.docx,.doc,.txt,.md,image/*"></label>
       <p class="smallnote" id="fFileNow"></p>
       <p class="smallnote" id="fRead" role="status" style="color:var(--sh)"></p>
 
@@ -475,8 +475,8 @@ html.dusk .sheet h2{text-shadow:0 0 14px rgb(255 150 100/.4)}html.dark .sheet h2
 
       <details class="fs fd" id="dTrans">
         <summary>譯本</summary>
-        <label class="drop sm" for="fTrans"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M12 17v-6M9.5 13.5 12 11l2.5 2.5"/></svg><span><b id="fTransName">選擇譯本檔案</b><small>PDF 或 Word</small></span>
-          <input id="fTrans" type="file" accept=".pdf,.docx,.doc,.txt,.md"></label>
+        <label class="drop sm" for="fTrans"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M12 17v-6M9.5 13.5 12 11l2.5 2.5"/></svg><span><b id="fTransName">選擇譯本檔案</b><small>PDF 或 Word，可以一次選好幾個</small></span>
+          <input id="fTrans" type="file" multiple accept=".pdf,.docx,.doc,.txt,.md"></label>
         <p class="smallnote" id="fTransNow"></p>
         <p class="smallnote" id="fTrRead" role="status" style="color:var(--sh)"></p>
         <label for="fTransAuthor">譯者</label>
@@ -668,8 +668,8 @@ ${(it.tags||[]).length?`<h3>標籤</h3><div class="tags">${it.tags.map(t=>`<span
 ${sk.length?`<h3>推薦技能</h3><div class="skills">${sk.map(s=>`<span>${esc(s)}</span>`).join("")}</div>`:""}`;
   }else if(k==="info"){
     const link=/^https:\/\//i.test(it.link||"")?it.link:"",ex=(it.extra||[]).filter(x=>x&&(x.k||x.v)&&x.k!=="作者");
-    $("pgL").innerHTML=`<h3 class="h3t">劇本資訊</h3><dl class="info">${authorOf(it)?`<dt>作者</dt><dd>${esc(authorOf(it))}</dd>`:""}${it.fileName?`<dt>檔案</dt><dd>${esc(it.fileName)}</dd>`:""}${it.transAuthor?`<dt>譯者</dt><dd>${esc(it.transAuthor)}</dd>`:""}${it.transName?`<dt>譯本</dt><dd>${esc(it.transName)}</dd>`:""}${it.textLen?`<dt>字數</dt><dd>${Number(it.textLen).toLocaleString()} 字</dd>`:""}</dl>
-${it.fileId||it.transFileId||link?`<div class="links">${it.fileId?fileLink(it.fileId,"打開劇本檔案"):""}${it.transFileId?fileLink(it.transFileId,"打開譯本檔案"):""}${link?`<a href="${esc(link)}" target="_blank" rel="noopener">打開劇本連結</a>`:""}</div>`:""}
+    $("pgL").innerHTML=`<h3 class="h3t">劇本資訊</h3><dl class="info">${authorOf(it)?`<dt>作者</dt><dd>${esc(authorOf(it))}</dd>`:""}${filesOf(it).length?`<dt>檔案</dt><dd>${filesOf(it).map(x=>esc(x.name)).join("<br>")}</dd>`:""}${it.transAuthor?`<dt>譯者</dt><dd>${esc(it.transAuthor)}</dd>`:""}${it.transName||transFilesOf(it).length?`<dt>譯本</dt><dd>${transFilesOf(it).length?transFilesOf(it).map(x=>esc(x.name)).join("<br>"):esc(it.transName)}</dd>`:""}${it.textLen?`<dt>字數</dt><dd>${Number(it.textLen).toLocaleString()} 字</dd>`:""}</dl>
+${it.fileId||it.transFileId||link?`<div class="links">${filesOf(it).map((x,i,a)=>fileLink(x.id,a.length>1?"打開劇本 "+(i+1):"打開劇本檔案")).join("")}${transFilesOf(it).map((x,i,a)=>fileLink(x.id,a.length>1?"打開譯本 "+(i+1):"打開譯本檔案")).join("")}${link?`<a href="${esc(link)}" target="_blank" rel="noopener">打開劇本連結</a>`:""}</div>`:""}
 ${link?`<p class="hint" style="overflow-wrap:anywhere">${esc(link)}</p>`:""}${!authorOf(it)&&!it.fileId&&!link&&!ex.length&&!it.transAuthor&&!it.transName&&!it.textLen?`<p class="hint">還沒有劇本資訊。</p>`:""}`;
     $("page").innerHTML=`<div class="col">${ex.length?`<h3 class="h3t">其他</h3><dl class="info">${ex.map(x=>`<dt>${esc(x.k||"—")}</dt><dd>${esc(x.v)}</dd>`).join("")}</dl>`:""}<p class="rec">收藏紀錄　${byLine(it)||"—"}</p></div>`}}
 
@@ -764,7 +764,7 @@ $("bDelTop").addEventListener("click",async e=>{
   clearTimeout(delTimer);b.disabled=true;
   try{for(const[c,n]of [["text",it.textParts],["trans",it.transParts]])for(let i=0;i<(n||0);i++){try{await db.doc(`scripts/${it.id}/${c}/${i}`).delete()}catch(e){}}
     await db.doc("scripts/"+it.id).delete();
-    for(const a of [it.fileId,it.coverId,it.transFileId])if(a&&assets){try{await assets.delete(a)}catch(x){}}
+    for(const a of new Set([it.coverId,...filesOf(it).map(x=>x.id),...transFilesOf(it).map(x=>x.id)]))if(a&&assets){try{await assets.delete(a)}catch(x){}}
     b.disabled=false;b.classList.remove("armed");closeBook(true)}
   catch(x){b.disabled=false;b.classList.remove("armed");$("bMsg").textContent=x&&x.code==="invalid_argument"?"你目前只能看，不能刪除喔。":"刪除沒成功，請稍後再試一次。"}});
 $("bookOv").addEventListener("click",e=>{if(e.target.id==="bookOv")closeBook()});
@@ -859,30 +859,39 @@ function extraRow(k,v){const d=document.createElement("div");d.className="extra"
   d.innerHTML=`<input placeholder="項目名稱" maxlength="30" aria-label="項目名稱"><input placeholder="內容" maxlength="300" aria-label="項目內容"><button type="button" aria-label="刪掉這個項目">×</button>`;
   d.children[0].value=k||"";d.children[1].value=v||"";d.children[2].onclick=()=>d.remove();$("extras").appendChild(d)}
 $("addExtra").addEventListener("click",()=>{extraRow();$("extras").lastChild.firstChild.focus()});
-let pendingText=null,pendingTrans=null,rmText=false,rmTrans=false;
+let pendingText=null,pendingTrans=null,rmText=false,rmTrans=false,pendingFiles=[];
+const filesOf=it=>it?(it.files&&it.files.length?it.files:it.fileId?[{id:it.fileId,name:it.fileName||"劇本檔案"}]:[]):[];
+const transFilesOf=it=>it?(it.transFiles&&it.transFiles.length?it.transFiles:it.transFileId?[{id:it.transFileId,name:it.transName||"譯本檔案"}]:[]):[];
+const sortFiles=fl=>[...fl].sort((a,b)=>a.name.localeCompare(b.name,"zh-Hant",{numeric:true}));
+const fileSum=fl=>fl.length>1?`${fl[0].name} 等 ${fl.length} 個檔案`:fl[0]?fl[0].name:"";
+// 讀好幾個檔案，照檔名順序接起來
+async function readMany(fl,msg){const parts=[],bad=[];let meta=null;
+  for(let i=0;i<fl.length;i++){const f=fl[i];if(fl.length>1)msg(`正在讀第 ${i+1} / ${fl.length} 個檔案…`);
+    try{const r=await readText(f);if(r&&r.text.replace(/\s/g,"").length>=30){parts.push(fl.length>1?`── ${f.name.replace(/\.[^.]+$/,"")} ──\n\n${r.text.trim()}`:r.text);meta=meta||r.meta}else bad.push(f.name)}
+    catch(x){if(fl.length===1)throw x;bad.push(f.name)}}
+  return{text:parts.join("\n\n\n"),meta,bad}}
 function nowLine(id,txt,onRm,onUndo){const el=$(id);el.textContent="";if(!txt)return;
   const sp=document.createElement("span");sp.textContent=txt+"　";const bt=document.createElement("button");bt.type="button";bt.className="rmb";bt.textContent="移除";
   bt.onclick=()=>{if(bt.dataset.on){delete bt.dataset.on;bt.textContent="移除";sp.textContent=txt+"　";sp.classList.remove("gone");onUndo()}else{bt.dataset.on="1";bt.textContent="復原";sp.textContent="儲存後會移除這份"+(id==="fTransNow"?"譯本":"劇本")+"　";sp.classList.add("gone");onRm()}};
   el.append(sp,bt)}
 $("fTrans").addEventListener("change",async e=>{
-  const f=e.target.files[0];pendingTrans=null;$("fTrRead").textContent="";if(!f)return;
+  const fl=sortFiles(e.target.files);pendingTrans=null;$("fTrRead").textContent="";if(!fl.length)return;
   $("fTrRead").textContent="正在讀取譯本文字…";
-  try{const r=await readText(f);
-    if(!r||r.text.replace(/\s/g,"").length<30){$("fTrRead").textContent="這個檔案讀不出文字（可能是掃描的圖片），沒辦法當譯本。";return}
-    pendingTrans={t:r.text.slice(0,MAXT),name:f.name.slice(0,120),file:f};
+  try{const r=await readMany(fl,t=>$("fTrRead").textContent=t);
+    if(!r.text||r.text.replace(/\s/g,"").length<30){$("fTrRead").textContent=(fl.length>1?"這些檔案":"這個檔案")+"讀不出文字（可能是掃描的圖片），沒辦法當譯本。";return}
+    pendingTrans={t:r.text.slice(0,MAXT),name:fileSum(fl).slice(0,120),files:fl};
     {const m=r.text.slice(0,6000).match(/(?:譯者|翻譯|譯)\s*[:：]\s*([^\n]{1,30})/);if(m&&!$("fTransAuthor").value.trim())$("fTransAuthor").value=m[1].trim()}
-    $("fTrRead").textContent=`讀到 ${r.text.length.toLocaleString()} 個字，放上書櫃後點「譯本」書籤就能翻頁閱讀。`+(r.text.length>MAXT?"（太長了，只會存前 30 萬字）":"")}
+    $("fTrRead").textContent=(fl.length>1?`${fl.length} 個檔案共`:"")+`讀到 ${r.text.length.toLocaleString()} 個字，放上書櫃後點「譯本」書籤就能翻頁閱讀。`+(r.bad.length?`（${r.bad.join("、")} 讀不出文字）`:"")+(r.text.length>MAXT?"（太長了，只會存前 30 萬字）":"")}
   catch(x){$("fTrRead").textContent=x&&x.message==="doc"?"舊版 Word（.doc）讀不出來，請另存成 .docx 再試。":"讀取譯本失敗了，請換個檔案試試。"}});
 $("fFile").addEventListener("change",async e=>{
-  const f=e.target.files[0];pendingText=null;$("fRead").textContent="";if(!f)return;
+  const fl=sortFiles(e.target.files);pendingFiles=fl;pendingText=null;$("fRead").textContent="";if(!fl.length)return;const f=fl[0];
   const g0=nameFill(f.name);drawPrev();const nm=g0.length?`從檔名讀到：${g0.join("、")}。`:"";
   $("fRead").textContent=nm+"正在讀取檔案裡的文字…";
   try{
-    const r=await readText(f);
-    if(!r){$("fRead").textContent=nm+"這種檔案沒辦法讀文字，但一樣可以放上去。";return}
-    if(r.text.replace(/\s/g,"").length<30){$("fRead").textContent=nm+"這個檔案讀不出文字（可能是掃描的圖片），但一樣可以放上去。";return}
+    const r=await readMany(fl,t=>$("fRead").textContent=nm+t);
+    if(!r.text||r.text.replace(/\s/g,"").length<30){$("fRead").textContent=nm+(fl.length>1?"這些檔案":"這個檔案")+"讀不出文字（可能是掃描的圖片或不支援的格式），但一樣可以放上去。";return}
     pendingText=r.text.slice(0,MAXT);const got=autofill(r.text,r.meta);drawPrev();
-    $("fRead").textContent=nm+`讀到 ${r.text.length.toLocaleString()} 個字，放上書櫃後就能翻頁閱讀。`+(got.length?`從內文填好了：${got.join("、")}。`:"")+(g0.length||got.length?"請檢查一下對不對。":"")+(r.text.length>MAXT?`（內容太長，只會存前 30 萬字）`:"")}
+    $("fRead").textContent=nm+(fl.length>1?`${fl.length} 個檔案照檔名順序接起來，共`:"")+`讀到 ${r.text.length.toLocaleString()} 個字，`+(r.bad.length?`（${r.bad.join("、")} 讀不出文字，但檔案一樣會放上去）`:"")+`放上書櫃後就能翻頁閱讀。`+(got.length?`從內文填好了：${got.join("、")}。`:"")+(g0.length||got.length?"請檢查一下對不對。":"")+(r.text.length>MAXT?`（內容太長，只會存前 30 萬字）`:"")}
   catch(x){$("fRead").textContent=nm+(x&&x.message==="doc"?"舊版 Word（.doc）讀不出來，請另存成 .docx 再試。":"讀取文字失敗了，但檔案一樣可以放上去。")}});
 
 function drawPrev(){
@@ -920,7 +929,7 @@ function openForm(it){
   $("fSum").value=it?.summary||"";$("fLink").value=it?.link||"";
   $("extras").innerHTML="";(it?.extra||[]).forEach(x=>extraRow(x.k,x.v));
   pendingText=null;pendingTrans=null;$("fRead").textContent="";$("fTrRead").textContent="";$("fTrans").value="";$("fTransAuthor").value=it?.transAuthor||"";rmTrans=false;nowLine("fTransNow",it&&(it.transName||it.transParts)?"已有譯本："+(it.transName||"譯本")+(it.transLen?`（${Number(it.transLen).toLocaleString()} 字）`:""):"",()=>rmTrans=true,()=>rmTrans=false);
-  $("fFile").value="";rmText=false;nowLine("fFileNow",it&&(it.fileId||it.textParts)?"已有劇本："+(it.fileName||"劇本文本")+(it.textLen?`（${Number(it.textLen).toLocaleString()} 字）`:""):"",()=>rmText=true,()=>rmText=false);
+  $("fFile").value="";rmText=false;pendingFiles=[];nowLine("fFileNow",it&&(it.fileId||it.textParts)?"已有劇本："+(fileSum(filesOf(it))||"劇本文本")+(it.textLen?`（${Number(it.textLen).toLocaleString()} 字）`:""):"",()=>rmText=true,()=>rmText=false);
   $("fStyle").value=it&&it.style!==undefined&&it.style!==""?String(it.style):"";
   $("fCover").value="";cover=it?.coverId?{id:it.coverId,file:null,url:blob(it.coverId)}:{id:"",file:null,url:""};
 
@@ -934,8 +943,8 @@ $("addBtn").addEventListener("click",()=>{
   lastFocus=document.activeElement;openForm()});
 $("fCancel").addEventListener("click",closeForm);
 $("fX").addEventListener("click",closeForm);
-$("fFile").addEventListener("change",e=>{const f=e.target.files[0];$("fFileName").textContent=f?f.name:"選擇劇本檔案"});
-$("fTrans").addEventListener("change",e=>{const f=e.target.files[0];$("fTransName").textContent=f?f.name:"選擇譯本檔案"});
+$("fFile").addEventListener("change",e=>{const fl=sortFiles(e.target.files);$("fFileName").textContent=fl.length?fileSum(fl):"選擇劇本檔案"});
+$("fTrans").addEventListener("change",e=>{const fl=sortFiles(e.target.files);$("fTransName").textContent=fl.length?fileSum(fl):"選擇譯本檔案"});
 $("formOv").addEventListener("click",e=>{if(e.target.id==="formOv")closeForm()});
 
 async function up(f){const a=await assets.upload(f);return a.id}
@@ -951,30 +960,33 @@ $("form").addEventListener("submit",async e=>{
   const now=Date.now();
   const doc={title,system:$("fSys").value,players:$("fPl").value.trim(),time:$("fTime").value.trim(),timeUnit:$("fUnit").value,tear:$("fTear").value,style:$("fStyle").value,
     skills:$("fSkill").value.trim(),tags:tags.slice(0,30),summary:$("fSum").value.trim(),extra,link,by,
-    created:editing?.created||now,updated:now,textParts:editing?.textParts||0,textLen:editing?.textLen||0,transParts:editing?.transParts||0,transLen:editing?.transLen||0,transName:editing?.transName||"",transFileId:editing?.transFileId||"",transAuthor:$("fTransAuthor").value.trim(),stage:$("fStage").value.trim(),author:$("fAuthor").value.trim(),fileId:editing?.fileId||"",fileName:editing?.fileName||"",coverId:cover.id||""};
+    created:editing?.created||now,updated:now,textParts:editing?.textParts||0,textLen:editing?.textLen||0,transParts:editing?.transParts||0,transLen:editing?.transLen||0,transName:editing?.transName||"",transFileId:editing?.transFileId||"",transFiles:transFilesOf(editing),files:filesOf(editing),transAuthor:$("fTransAuthor").value.trim(),stage:$("fStage").value.trim(),author:$("fAuthor").value.trim(),fileId:editing?.fileId||"",fileName:editing?.fileName||"",coverId:cover.id||""};
   const btn=$("fSave");btn.disabled=true;$("fErr").textContent="";
   const fail=(msg)=>{btn.disabled=false;btn.textContent=editing?"儲存":"放上書櫃";$("fErr").textContent=msg};
   const upErr=x=>x&&x.code==="unsupported_type"?String(x.message||"這種檔案不能上傳。"):"上傳沒成功，請稍後再試一次。";
   if(cover.file&&!assets){fail("你目前不能上傳圖片，可以先拿掉封面圖片。");return}
   let fileNote="";
   if(cover.file){btn.textContent="上傳封面中…";try{doc.coverId=await up(cover.file)}catch(x){fail("封面："+upErr(x));return}}
-  const f=$("fFile").files[0];
+  const fl=pendingFiles,f=fl[0];
   if(f){
     if(!assets){if(!pendingText){fail("你目前不能上傳檔案，可以改貼連結。");return}fileNote="這個版本不保存原始檔案，但裡面的文字已經存好，可以翻頁閱讀。"}
-    else{btn.textContent="上傳劇本中…";try{doc.fileId=await up(f);doc.fileName=f.name.slice(0,120)}catch(x){if(!pendingText){fail("劇本檔案："+upErr(x)+"（可以改貼連結）");return}fileNote="這個版本不保存原始檔案，但裡面的文字已經存好，可以翻頁閱讀。"}}}
+    else{btn.textContent="上傳劇本中…";try{const out=[];for(let i=0;i<fl.length;i++){if(fl.length>1)btn.textContent=`上傳劇本中… ${i+1}/${fl.length}`;out.push({id:await up(fl[i]),name:fl[i].name.slice(0,120)})}
+      doc.files=out;doc.fileId=out[0].id;doc.fileName=out[0].name}catch(x){if(!pendingText){fail("劇本檔案："+upErr(x)+"（可以改貼連結）");return}fileNote="這個版本不保存原始檔案，但裡面的文字已經存好，可以翻頁閱讀。"}}}
   btn.textContent="儲存中…";
   const id=editing?.id||db.collection("scripts").doc().id;
   if(pendingText){doc.textParts=Math.ceil(pendingText.length/CH);doc.textLen=pendingText.length}
-  if(editing&&rmText&&!pendingText&&!f){doc.textParts=0;doc.textLen=0;doc.fileId="";doc.fileName=""}
-  if(editing&&rmTrans&&!pendingTrans){doc.transParts=0;doc.transLen=0;doc.transName="";doc.transFileId="";doc.transAuthor=""}
+  if(editing&&rmText&&!pendingText&&!f){doc.textParts=0;doc.textLen=0;doc.fileId="";doc.fileName="";doc.files=[]}
+  if(editing&&rmTrans&&!pendingTrans){doc.transParts=0;doc.transLen=0;doc.transName="";doc.transFileId="";doc.transFiles=[];doc.transAuthor=""}
   if(pendingTrans){doc.transParts=Math.ceil(pendingTrans.t.length/CH);doc.transLen=pendingTrans.t.length;doc.transName=pendingTrans.name;
-    if(assets&&pendingTrans.file){btn.textContent="上傳譯本中…";try{doc.transFileId=await up(pendingTrans.file)}catch(x){}}}
+    if(assets&&pendingTrans.files){const out=[];for(let i=0;i<pendingTrans.files.length;i++){const tf=pendingTrans.files[i];btn.textContent="上傳譯本中…"+(pendingTrans.files.length>1?` ${i+1}/${pendingTrans.files.length}`:"");try{out.push({id:await up(tf),name:tf.name.slice(0,120)})}catch(x){}}
+      doc.transFiles=out;doc.transFileId=out[0]?out[0].id:""}}
   try{await db.doc("scripts/"+id).set(doc);
     if(pendingTrans){btn.textContent="存譯本中…";try{await saveText(id,pendingTrans.t,editing?.transParts,"trans")}catch(x){fileNote="譯本沒有全部存好，可以之後再放一次。"}}
     if(pendingText){btn.textContent="存文字中…";try{await saveText(id,pendingText,editing?.textParts)}catch(x){fileNote="文字沒有全部存好，可以之後再放一次檔案。"}}
     if(fileNote)$("note").textContent=fileNote;
     if(editing){for(const[c,o,n]of [["text",editing.textParts,doc.textParts],["trans",editing.transParts,doc.transParts]])if(!n)for(let i=0;i<(o||0);i++){try{await db.doc(`scripts/${id}/${c}/${i}`).delete()}catch(x){}}}
-    if(assets&&editing){for(const k of ["coverId","fileId","transFileId"])if(editing[k]&&editing[k]!==doc[k]){try{await assets.delete(editing[k])}catch(x){}}}
+    if(assets&&editing){const ids=it=>[it.coverId,...filesOf(it).map(x=>x.id),...transFilesOf(it).map(x=>x.id)].filter(Boolean),keep=new Set(ids(doc));
+      for(const a of new Set(ids(editing)))if(!keep.has(a)){try{await assets.delete(a)}catch(x){}}}
     closeForm()}
   catch(x){
     if(x&&x.code==="invalid_argument"){readOnly=true;fail("你目前只能看，不能新增或修改。")}

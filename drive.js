@@ -224,9 +224,11 @@
     const recs=data.records||[];let done=0;
     const metas=recs.filter(r=>/^scripts\/[^/]+$/.test(r.path));
     for(const r of recs){const d=Object.assign({},r.data);
-      if(/^scripts\/[^/]+$/.test(r.path))for(const k of ["fileId","transFileId"]){const v=String(d[k]||"");
-        if(v.startsWith("idb:")){const f=files.get(v.slice(4));
-          if(f){const b=await (await fetch(f.data)).blob();d[k]=await putFile(new Blob([b],{type:f.type||b.type}),f.name)}else d[k]=""}}
+      if(/^scripts\/[^/]+$/.test(r.path)){const moved=new Map();
+        const mv=async v=>{v=String(v||"");if(!v.startsWith("idb:"))return v;if(moved.has(v))return moved.get(v);const f=files.get(v.slice(4));let n="";
+          if(f){const b=await (await fetch(f.data)).blob();n=await putFile(new Blob([b],{type:f.type||b.type}),f.name)}moved.set(v,n);return n};
+        for(const k of ["fileId","transFileId"])d[k]=await mv(d[k]);
+        for(const k of ["files","transFiles"])if(Array.isArray(d[k])){const out=[];for(const x of d[k]){const id=await mv(x&&x.id);if(id)out.push({id,name:x.name})}d[k]=out}}
       await writeDoc(r.path,d);done++;msg(`搬移中… ${done} / ${recs.length}`)}
     subs.forEach(s=>query(s.col).then(s.fn).catch(()=>{}));
     ls.set("gdMoved:"+folder,"1");return metas.length}
